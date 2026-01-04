@@ -1,0 +1,89 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    dynamic:
+      primary: master
+      strict: false
+      datasource:
+        master:
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          url: jdbc:mysql://10.10.20.150:3306/manager?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
+          username: root
+          password: 123456
+          hikari:
+            connection-timeout: 3000
+            validation-timeout: 3000
+            initialization-fail-timeout: 0
+            minimum-idle: 0
+            maximum-pool-size: 10
+            idle-timeout: 60000
+            max-lifetime: 1800000
+        video:
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          url: jdbc:mysql://10.10.20.151:3306/sdb4?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
+          username: root
+          password: mysql
+          hikari:
+            connection-timeout: 3000
+            validation-timeout: 3000
+            initialization-fail-timeout: 0
+            minimum-idle: 0
+            maximum-pool-size: 10
+            idle-timeout: 60000
+            max-lifetime: 1800000
+  mvc:
+    pathmatch:
+      matching-strategy: ANT_PATH_MATCHER
+  web:
+    resources:
+      # 配置静态资源位置，允许从uploads目录和默认位置加载静态资源
+      static-locations: file:./uploads/, classpath:/static/, classpath:/public/, classpath:/resources/, classpath:/META-INF/resources/
+      # 启用静态资源映射
+      add-mappings: true
+
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+  type-aliases-package: com.hjl.manager.entity
+  configuration:
+    map-underscore-to-camel-case: true
+
+springfox:
+  documentation:
+    swagger-ui:
+      enabled: true
+    openapi:
+      title: Java Manager API
+      description: Java Manager API Documentation
+      version: 1.0.0
+
+# XXL-JOB 分布式任务调度配置
+xxl:
+  job:
+    admin:
+      addresses: http://10.10.20.151:9901/xxl-job-admin
+    executor:
+      appname: java-manager-executor
+      ip: 10.10.20.151
+      port: 9999
+      logpath: ./logs/xxl-job
+      logretentiondays: 30
+    accessToken: loki.test
+
+# JWT 配置
+jwt:
+  secret: javaManagerSecretKey20240104javaManagerSecretKey20240104
+  expiration: 86400
+  header: Authorization
+
+# 日志配置
+logging:
+  charset:
+    console: UTF-8
+    file: UTF-8
+  level:
+    com.hjl.manager: INFO
+    org.springframework.security: INFO
+    org.springframework.web: INFO
+    com.baomidou: INFO
